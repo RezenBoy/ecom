@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>My Cart | ShopEase</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div style="display:flex;align-items:center;gap:10px">
+    <img src="logo.png">
+    <h2 style="color:#2563eb">ShopEase</h2>
+  </div>
+
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="product.html">Products</a>
+    <a href="wishlist.html">Wishlist</a>
+  </nav>
+</header>
+
+<div class="container">
+  <h2>🛒 My Shopping Cart</h2>
+
+  <div id="cartItems" class="cart-list"></div>
+
+  <div class="cart-summary">
+    <h3>Total: ₹<span id="totalAmount">0</span></h3>
+    <a href="payment.html" class="checkout-btn">Proceed to Checkout</a>
+  </div>
+</div>
+
+<script src="cart.js"></script>
+<script src="auth.js"></script>
+<script>
+  const userBox = document.getElementById("userBox");
+  const loginLink = document.getElementById("loginLink");
+  const signupLink = document.getElementById("signupLink");
+  const profileMenu = document.getElementById("profileMenu");
+  const profileName = document.getElementById("profileName");
+
+  if (isLoggedIn()) {
+    profileMenu.style.display = "inline-block";
+    profileName.innerText = "👤 " + getUserName() + " ▾";
+
+    loginLink.style.display = "none";
+    signupLink.style.display = "none";
+  } else {
+    profileMenu.style.display = "none";
+
+    loginLink.style.display = "inline";
+    signupLink.style.display = "inline";
+  }
+
+  // Close dropdown when clicking outside
+  document.addEventListener("click", (e) => {
+    const dropdown = document.getElementById("dropdownMenu");
+    if (!e.target.closest(".profile-menu")) {
+      dropdown.style.display = "none";
+    }
+  });
+</script>
+</body>
+</html>

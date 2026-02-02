@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Product</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <a href="product.html">← Back</a>
+</header>
+
+<div class="container" id="productBox"></div>
+
+<script>
+const API = "http://localhost:5000/api/products";
+const params = new URLSearchParams(window.location.search);
+const id = params.get("id");
+const isEdit = params.get("edit") === "true";
+
+async function loadProduct() {
+  const res = await fetch(`${API}/${id}`);
+  const p = await res.json();
+
+  if (!isEdit) {
+  document.getElementById("productBox").innerHTML = `
+    <h2>${p.name}</h2>
+
+    <img src="${p.image || 'logo.png'}" width="250">
+
+    <h3>Price: ₹${p.price}</h3>
+
+    <p><b>Description:</b></p>
+    <p>${p.description || "No description available"}</p>
+
+    <label><b>Quantity:</b></label><br>
+    <input type="number" id="qty" value="1" min="1" style="width:60px"><br><br>
+
+    <button onclick="addToCart('${p._id}')">Add to Cart 🛒</button>
+  `;
+} else {
+    // EDIT FORM
+    document.getElementById("productBox").innerHTML = `
+      <h2>Edit Product</h2>
+
+      <input id="name" value="${p.name}" placeholder="Name">
+      <input id="price" value="${p.price}" placeholder="Price">
+      <input id="image" value="${p.image || ""}" placeholder="Image URL">
+      <textarea id="description">${p.description || ""}</textarea>
+
+      <button onclick="updateProduct()">Update</button>
+    `;
+  }
+}
+
+async function updateProduct() {
+  const data = {
+    name: document.getElementById("name").value,
+    price: document.getElementById("price").value,
+    image: document.getElementById("image").value,
+    description: document.getElementById("description").value
+  };
+
+  await fetch(`${API}/${id}`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${localStorage.getItem("token")}`
+    },
+    body: JSON.stringify(data)
+  });
+
+  alert("Product updated successfully");
+  window.location.href = "product.html";
+}
+
+function addToCart(productId) {
+  const qty = document.getElementById("qty").value;
+  const token = localStorage.getItem("token"); 
+  // or sessionStorage.getItem("token")
+
+  if (!token) {
+    alert("Please login first");
+    window.location.href = "login.html";
+    return;
+  }
+
+  fetch("http://localhost:5000/api/cart/add", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${token}`
+    },
+    body: JSON.stringify({
+      productId: productId,
+      quantity: qty
+    })
+  })
+  .then(res => res.json())
+  .then(data => {
+    if (data.success) {
+      alert("Added to cart ✅");
+    } else {
+      alert("Add to cart failed ❌");
+    }
+  })
+  .catch(err => {
+    console.error(err);
+    alert("Add to cart failed ❌");
+  });
+}
+
+loadProduct();
+</script>
+
+</body>
+</html>
